@@ -6,6 +6,7 @@ import { compareGame } from '../games/compare';
 import { addGame } from '../games/add';
 import { patternGame } from '../games/pattern';
 import { oddOneOutGame } from '../games/oddOneOut';
+import { alphabetGame } from '../games/alphabet';
 
 /**
  * Central plugin registry.
@@ -21,6 +22,7 @@ export const GAMES: readonly GameModule<any, any>[] = [
   addGame,
   patternGame,
   oddOneOutGame,
+  alphabetGame,
 ];
 
 export function getGameById(id: string): GameModule<any, any> | undefined {

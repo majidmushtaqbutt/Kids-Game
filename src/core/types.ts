@@ -29,13 +29,25 @@ export interface GeneratedQuestion<TData = unknown, TAnswer = string | number> {
   formatAnswer?: (answer: TAnswer) => string;
 }
 
-export interface GameContext {
-  speak: (text: string) => void;
-  playTone: (kind: ToneKind) => void;
-  submitAnswer: (value: string | number) => void;
+export type ToneKind = 'tap' | 'count' | 'snap' | 'pop' | 'correct' | 'wrong' | 'win' | 'lose' | 'reward';
+
+export interface GameRoundOutcome {
+  won: boolean;
+  /** Number of items correctly solved (optional, defaults to 1 if won else 0) */
+  solvedCount?: number;
+  /** Stars awarded directly by a custom interactive puzzle */
+  starsEarned?: number;
 }
 
-export type ToneKind = 'tap' | 'count' | 'correct' | 'wrong' | 'win' | 'reward';
+export interface GameContext {
+  speak: (text: string) => void;
+  playTone: (kind: ToneKind, countStep?: number) => void;
+  submitAnswer: (value: string | number) => void;
+  /** Used by custom interactive games (drag-and-drop, memory, etc.) to report win/lose directly */
+  reportCustomResult?: (outcome: GameRoundOutcome) => void;
+  /** Optional difficulty config for custom interactive games */
+  difficulty?: DifficultyConfig;
+}
 
 export interface GameModule<TData = unknown, TAnswer extends string | number = string | number> {
   id: string;
@@ -47,6 +59,8 @@ export interface GameModule<TData = unknown, TAnswer extends string | number = s
   accent: string;
   /** Optional tags displayed on card */
   badge?: string;
+  /** When true, the game renders its own interactive controls (drag-and-drop, check button, win/lose effects) inside the stage instead of standard choice buttons. */
+  customMode?: boolean;
   generateQuestion: (difficulty: DifficultyConfig) => GeneratedQuestion<TData, TAnswer>;
   renderStage: (container: HTMLElement, data: TData, ctx: GameContext) => void;
   /** Optional custom option renderer; otherwise uses standard ChoiceOption buttons */

@@ -26,6 +26,7 @@ export function mountGameView(
 ): void {
   const initial = callbacks.getState();
   let session: SessionState = createSession(game.id, initial.settings.questionsPerRound);
+  let customStreak = 0;
   let currentQuestion: GeneratedQuestion<any, any>;
 
   const panel = document.createElement('section');
@@ -284,6 +285,78 @@ export function mountGameView(
       buttonRefs.push({ value: opt.value, el: btn });
       choicesGrid.appendChild(btn);
     });
+
+    if (game.customMode) {
+      // Custom interactive puzzle (e.g., drag-and-drop Missing Alphabet) handles its own controls & win/lose effects!
+      const postActionRow = document.createElement('div');
+      postActionRow.className = 'action-row';
+      postActionRow.style.marginTop = '14px';
+
+      const newBoardBtn = document.createElement('button');
+      newBoardBtn.type = 'button';
+      newBoardBtn.className = 'primary-btn';
+      newBoardBtn.style.display = 'none';
+      newBoardBtn.textContent = '🔁 Try Another Board!';
+      newBoardBtn.addEventListener('click', () => {
+        session = createSession(game.id, 1);
+        renderQuestion();
+      });
+
+      const homeAfterBtn = document.createElement('button');
+      homeAfterBtn.type = 'button';
+      homeAfterBtn.className = 'secondary-btn';
+      homeAfterBtn.style.display = 'none';
+      homeAfterBtn.textContent = '🏠 More Games';
+      homeAfterBtn.addEventListener('click', () => {
+        stopSpeech();
+        callbacks.onExitHome();
+      });
+
+      postActionRow.append(newBoardBtn, homeAfterBtn);
+
+      roundLabel.textContent = `${diff.label.toUpperCase()}`;
+      roundScore.textContent = `⭐ ${callbacks.getState().starBalance}`;
+      progressBar.style.width = '100%';
+
+      game.renderStage(stage, currentQuestion.data, {
+        speak,
+        playTone,
+        difficulty: diff,
+        submitAnswer: () => {},
+        reportCustomResult: (outcome) => {
+          const cur = callbacks.getState();
+          const prevGame = cur.perGame[game.id] ?? { played: 0, correct: 0, bestStreak: 0 };
+          const starsAdded = outcome.starsEarned ?? (outcome.won ? 3 : 0);
+          customStreak = outcome.won ? customStreak + 1 : 0;
+
+          callbacks.updateState({
+            ...cur,
+            totalStars: cur.totalStars + starsAdded,
+            starBalance: cur.starBalance + starsAdded,
+            totalPlayed: cur.totalPlayed + 1,
+            totalCorrect: cur.totalCorrect + (outcome.won ? 1 : 0),
+            bestStreak: Math.max(cur.bestStreak, customStreak),
+            perGame: {
+              ...cur.perGame,
+              [game.id]: {
+                played: prevGame.played + 1,
+                correct: prevGame.correct + (outcome.won ? 1 : 0),
+                bestStreak: Math.max(prevGame.bestStreak, customStreak),
+              },
+            },
+          });
+
+          roundScore.textContent = outcome.won ? `⭐ +${starsAdded}` : '☁️ Try Again!';
+          newBoardBtn.style.display = 'inline-flex';
+          homeAfterBtn.style.display = 'inline-flex';
+        },
+      });
+
+      stage.classList.add('stage-custom');
+      body.append(promptRow, stage, postActionRow);
+      speak(currentQuestion.spokenPrompt);
+      return;
+    }
 
     game.renderStage(stage, currentQuestion.data, {
       speak,

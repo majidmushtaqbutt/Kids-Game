@@ -30,7 +30,7 @@ export const CATEGORY_META: Record<
   logic: { label: 'Logic & Patterns', emoji: '🧩', description: 'Think & spot clues' },
   memory: { label: 'Memory', emoji: '🧠', description: 'Coming soon!' },
   shapes: { label: 'Shapes', emoji: '🔷', description: 'Coming soon!' },
-  words: { label: 'Letters', emoji: '🔤', description: 'Coming soon!' },
+  words: { label: 'Letters & ABC', emoji: '🔤', description: 'Alphabet puzzles' },
 };
 
 export const CHEER_MESSAGES: readonly string[] = [

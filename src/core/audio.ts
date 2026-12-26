@@ -65,6 +65,14 @@ export function playTone(kind: ToneKind, countStep = 0): void {
       case 'tap':
         scheduleNote(ctx, 520, 0, 0.07, 'sine', 0.07);
         break;
+      case 'snap':
+        scheduleNote(ctx, 440, 0, 0.06, 'triangle', 0.08);
+        scheduleNote(ctx, 660, 0.04, 0.09, 'sine', 0.09);
+        break;
+      case 'pop':
+        scheduleNote(ctx, 360, 0, 0.07, 'sine', 0.08);
+        scheduleNote(ctx, 260, 0.04, 0.08, 'sine', 0.06);
+        break;
       case 'count': {
         // Gentle rising pentatonic scale while tapping objects to count!
         const pitch = Math.min(980, 380 + countStep * 28);
@@ -79,6 +87,13 @@ export function playTone(kind: ToneKind, countStep = 0): void {
       case 'wrong':
         scheduleNote(ctx, 290, 0, 0.16, 'triangle', 0.09);
         scheduleNote(ctx, 240, 0.11, 0.18, 'triangle', 0.08);
+        break;
+      case 'lose':
+        // Gentle, playful descending "aww, try again" motif (never harsh).
+        scheduleNote(ctx, 392, 0, 0.18, 'triangle', 0.1);
+        scheduleNote(ctx, 349, 0.16, 0.18, 'triangle', 0.1);
+        scheduleNote(ctx, 311, 0.32, 0.22, 'triangle', 0.09);
+        scheduleNote(ctx, 262, 0.5, 0.34, 'sine', 0.09);
         break;
       case 'win':
         scheduleNote(ctx, 523, 0, 0.14, 'triangle', 0.11);

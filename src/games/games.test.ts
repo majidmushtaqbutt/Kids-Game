@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GAMES } from '../core/registry';
 import type { DifficultyConfig } from '../core/types';
+import { generateAlphabetPuzzle } from './alphabet';
 
 const DIFFICULTIES: DifficultyConfig[] = [
   { level: 1, maxNumber: 10, label: 'Starter' },
@@ -61,5 +62,29 @@ describe('Game module registry & generators', () => {
     }
     expect(modes.has('more')).toBe(true);
     expect(modes.has('less')).toBe(true);
+  });
+
+  it('alphabet puzzle generates valid missing letters and draggable tray for all levels', () => {
+    const l1 = generateAlphabetPuzzle(DIFFICULTIES[0]);
+    expect(l1.letters.length).toBe(10);
+    expect(l1.missingIndices.length).toBe(4);
+    expect(l1.missingIndices).not.toContain(0);
+    expect(l1.trayLetters.length).toBe(4);
+    l1.missingIndices.forEach((idx) => {
+      expect(l1.trayLetters.map((t) => t.letter)).toContain(l1.letters[idx]);
+    });
+
+    const l2 = generateAlphabetPuzzle(DIFFICULTIES[1]);
+    expect(l2.letters.length).toBe(26);
+    expect(l2.letters[0]).toBe('A');
+    expect(l2.letters[25]).toBe('Z');
+    expect(l2.missingIndices.length).toBe(7);
+    expect(l2.trayLetters.length).toBe(7);
+
+    const l3 = generateAlphabetPuzzle(DIFFICULTIES[2]);
+    expect(l3.letters.length).toBe(26);
+    expect(l3.missingIndices.length).toBe(10);
+    expect(l3.trayLetters.length).toBe(12); // 10 missing + 2 distractors
+    expect(new Set(l3.missingIndices).size).toBe(10);
   });
 });
