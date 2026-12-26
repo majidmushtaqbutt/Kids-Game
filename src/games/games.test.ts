@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { GAMES } from '../core/registry';
 import type { DifficultyConfig } from '../core/types';
 import { generateAlphabetPuzzle } from './alphabet';
+import { MATCH_THEMES } from './matchPuzzle/data';
+import { generateMatchRound } from './matchPuzzle';
 
 const DIFFICULTIES: DifficultyConfig[] = [
   { level: 1, maxNumber: 10, label: 'Starter' },
@@ -86,5 +88,22 @@ describe('Game module registry & generators', () => {
     expect(l3.missingIndices.length).toBe(10);
     expect(l3.trayLetters.length).toBe(12); // 10 missing + 2 distractors
     expect(new Set(l3.missingIndices).size).toBe(10);
+  });
+
+  it('all Match Puzzle themes generate valid, shuffled LKG pairs with no duplicate IDs', () => {
+    expect(MATCH_THEMES.length).toBe(9);
+    MATCH_THEMES.forEach((theme) => {
+      DIFFICULTIES.forEach((difficulty) => {
+        const round = generateMatchRound(theme, difficulty);
+        expect(round.leftPairs.length).toBeGreaterThanOrEqual(3);
+        expect(round.rightPairs.length).toBe(round.leftPairs.length);
+
+        const leftIds = round.leftPairs.map((p) => p.id);
+        const rightIds = round.rightPairs.map((p) => p.id);
+        expect(new Set(leftIds).size).toBe(leftIds.length);
+        expect(new Set(rightIds).size).toBe(rightIds.length);
+        expect(rightIds.sort()).toEqual([...leftIds].sort());
+      });
+    });
   });
 });

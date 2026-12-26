@@ -69,7 +69,7 @@ export function renderHomeView(
   // Category tabs
   const tabs = document.createElement('div');
   tabs.className = 'category-tabs';
-  const visibleCats: Array<GameCategory | 'all'> = ['all', 'math', 'logic', 'words'];
+  const visibleCats: Array<GameCategory | 'all'> = ['all', 'matching', 'math', 'logic', 'words'];
   visibleCats.forEach((cat) => {
     const meta = CATEGORY_META[cat];
     const btn = document.createElement('button');

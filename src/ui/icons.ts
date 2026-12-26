@@ -28,6 +28,7 @@ export const CATEGORY_META: Record<
   all: { label: 'All Worlds', emoji: '✨', description: 'Every puzzle & game' },
   math: { label: 'Numbers & Math', emoji: '🔢', description: 'Count, match & add' },
   logic: { label: 'Logic & Patterns', emoji: '🧩', description: 'Think & spot clues' },
+  matching: { label: 'Match Puzzle', emoji: '🔗', description: 'Match the following' },
   memory: { label: 'Memory', emoji: '🧠', description: 'Coming soon!' },
   shapes: { label: 'Shapes', emoji: '🔷', description: 'Coming soon!' },
   words: { label: 'Letters & ABC', emoji: '🔤', description: 'Alphabet puzzles' },
