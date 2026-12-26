@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6c5ce7">
+<title>Number Adventure — Little Learner</title>
+<style>
+:root{--ink:#243052;--purple:#7657e8;--pink:#ff70a6;--blue:#55b9f3;--yellow:#ffd166;--mint:#69d9b5;--paper:#fffdf8}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:"Trebuchet MS",system-ui,sans-serif;color:var(--ink)}
+body{background:linear-gradient(145deg,#b8e7ff 0%,#e4d7ff 48%,#ffe0ec 100%);overflow-x:hidden}
+button{font:inherit;cursor:pointer;border:0;touch-action:manipulation}
+.app{max-width:1120px;margin:auto;padding:clamp(12px,3vw,28px);min-height:100vh}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:56px;height:56px;border-radius:18px;background:linear-gradient(145deg,#ffdc73,#ff9d5c);box-shadow:inset 0 4px 0 #fff8,0 7px 0 #d77c52,0 12px 20px #7657e844;display:grid;place-items:center;font-size:30px;transform:rotate(-5deg)}
+h1{font-size:clamp(22px,4vw,34px);line-height:1;margin:0;color:#4d3ba4;text-shadow:0 2px #fff}.tag{font-size:12px;font-weight:800;letter-spacing:1.5px;color:#766c9e;margin-top:5px}
+.top-actions{display:flex;gap:8px}.round-btn{width:44px;height:44px;border-radius:15px;background:#ffffffb8;color:#51449a;font-size:20px;box-shadow:0 4px 0 #b8acd9,0 7px 14px #564a9b22}
+.hero{background:linear-gradient(135deg,#8064ed,#a178f5 55%,#c18bf0);border:3px solid #ffffffa8;border-radius:30px;padding:clamp(18px,4vw,32px);color:white;box-shadow:0 9px 0 #6249c3,0 18px 35px #6048b044;position:relative;overflow:hidden}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;background:#ffffff18}.hero:before{width:190px;height:190px;right:-40px;top:-80px}.hero:after{width:90px;height:90px;right:120px;bottom:-55px}
+.hero-inner{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:15px}.hero h2{font-size:clamp(24px,5vw,42px);margin:0 0 8px;text-shadow:0 3px #5e49b4}.hero p{margin:0;color:#f5efff;font-size:clamp(14px,2vw,17px);font-weight:600}.mascot{font-size:clamp(66px,12vw,112px);filter:drop-shadow(0 9px 0 #5e49b466);animation:bob 3s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-9px) rotate(4deg)}}
+.stats{display:flex;gap:10px;margin:18px 0;flex-wrap:wrap}.stat{flex:1;min-width:100px;background:#ffffffc9;border:2px solid white;border-radius:18px;padding:10px 14px;box-shadow:0 5px 0 #bcb2dd;display:flex;align-items:center;gap:9px}.stat .ico{font-size:24px}.stat strong{display:block;font-size:20px;color:#5543a2}.stat small{display:block;font-size:11px;font-weight:800;color:#8b83a8;letter-spacing:.6px}
+.section-title{font-size:19px;font-weight:900;margin:22px 2px 12px;color:#51418f}
+.games{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.game-card{min-height:142px;border-radius:22px;padding:15px 10px;background:linear-gradient(155deg,#fff,#f4f0ff);box-shadow:0 6px 0 #c4b9e7,0 10px 20px #55449b20;border:2px solid #fff;text-align:center;color:#4c4380;transition:transform .15s,box-shadow .15s}
+.game-card:active{transform:translateY(4px);box-shadow:0 2px 0 #c4b9e7}.game-card .emoji{font-size:40px;display:block;margin-bottom:7px;filter:drop-shadow(0 3px 0 #d8d0ef)}.game-card b{display:block;font-size:14px}.game-card small{display:block;color:#8d85a8;font-weight:700;margin-top:4px;font-size:11px}
+.panel{display:none;background:#fffdfb;border:3px solid white;border-radius:28px;padding:clamp(16px,3vw,28px);box-shadow:0 8px 0 #b9acd9,0 16px 30px #564a9b24;margin-top:16px}
+.panel.active{display:block;animation:pop .25s ease-out}@keyframes pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.panel-head h2{margin:0;font-size:clamp(20px,4vw,27px);color:#5543a2}.back{background:#f0ecff;color:#6653bd;border-radius:13px;padding:10px 14px;font-weight:900}
+.prompt{text-align:center;font-size:clamp(20px,4vw,28px);font-weight:900;margin:12px 0;color:#3f3b69}
+.object-stage{min-height:190px;border-radius:22px;background:radial-gradient(circle at 50% 20%,#fff 0,#f3f0ff 65%,#e7e0ff 100%);border:2px dashed #d4c9f4;display:flex;align-content:center;align-items:center;justify-content:center;flex-wrap:wrap;gap:clamp(5px,1.5vw,15px);padding:18px;margin:14px 0}
+.object{font-size:clamp(34px,6vw,58px);line-height:1.15;filter:drop-shadow(0 4px 0 #c9c1df);animation:floatIn .3s both}@keyframes floatIn{from{opacity:0;transform:translateY(12px) scale(.7)}to{opacity:1;transform:translateY(0) scale(1)}}
+.choices{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px auto;max-width:650px}.choice{min-height:68px;border-radius:19px;background:linear-gradient(145deg,#fff,#e9e4ff);border:2px solid #fff;box-shadow:0 5px 0 #c1b4e7;color:#5543a2;font-size:clamp(24px,5vw,34px);font-weight:1000}.choice:active{transform:translateY(3px);box-shadow:0 2px 0 #c1b4e7}.choice.correct{background:linear-gradient(145deg,#c8ffe9,#76e0b7);color:#187c5b;box-shadow:0 5px 0 #45b78e}.choice.wrong{background:#ffe0e9;color:#b23b65;box-shadow:0 5px 0 #e99ab5}
+.feedback{min-height:34px;text-align:center;font-weight:900;font-size:19px;color:#269b76;margin:12px 0}.next{display:none;margin:8px auto 0;padding:14px 28px;border-radius:17px;background:linear-gradient(145deg,#ffbd59,#ff8d68);color:#743c30;font-weight:1000;font-size:17px;box-shadow:0 5px 0 #dc7955}.next.show{display:block}
+.progress-wrap{height:12px;border-radius:20px;background:#eae5f7;overflow:hidden;margin:12px 0}.progress{height:100%;width:0;background:linear-gradient(90deg,#70dfb5,#54b8f3);border-radius:20px;transition:width .3s}
+.home-footer{text-align:center;color:#80769f;font-size:12px;font-weight:700;margin:24px 0 8px}
+.sequence{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:24px 0}.seq-box{width:58px;height:62px;border-radius:16px;background:#eeeaff;display:grid;place-items:center;font-size:26px;font-weight:1000;color:#6653bd;box-shadow:0 4px 0 #c9bee8}.seq-box.missing{background:#fff2c9;color:#b17a14;border:2px dashed #e6bd5b}
+.compare{display:flex;align-items:center;justify-content:center;gap:clamp(12px,5vw,48px);flex-wrap:wrap;margin:22px 0}.group{flex:1;min-width:115px;min-height:145px;background:#f4f0ff;border-radius:20px;padding:14px;display:flex;align-content:center;justify-content:center;align-items:center;flex-wrap:wrap;gap:5px;font-size:30px;border:2px solid white}.group-label{width:100%;text-align:center;font-size:14px;font-weight:900;color:#8b80b5}.versus{font-size:25px;font-weight:1000;color:#a397c9}
+.parent{display:none;background:#fff;border:2px solid #fff;border-radius:22px;padding:18px;margin-top:14px;box-shadow:0 5px 0 #c4b9e7}.parent.show{display:block}.parent h3{margin:0 0 10px;color:#5543a2}.parent p{margin:7px 0;color:#70688d;font-size:14px}
+@media(max-width:760px){.games{grid-template-columns:repeat(2,1fr)}.game-card{min-height:125px}.hero-inner{align-items:center}.stats{gap:7px}.stat{padding:8px;min-width:90px}.stat .ico{font-size:20px}.choices{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:761px) and (max-width:950px){.games{grid-template-columns:repeat(3,1fr)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><div class="logo">🚀</div><div><h1>Number Adventure</h1><div class="tag">PLAY • COUNT • SHINE!</div></div></div>
+    <div class="top-actions"><button class="round-btn" id="soundBtn" aria-label="Toggle sound" title="Sound">🔊</button><button class="round-btn" id="voiceBtn" aria-label="Toggle voice" title="Voice instructions">🗣️</button></div>
+  </header>
+
+  <section class="hero" id="hero">
+    <div class="hero-inner"><div><h2>Hey, little explorer! 👋</h2><p>Ready to have fun with numbers from 1 to 20?</p></div><div class="mascot">🦊</div></div>
+  </section>
+  <div class="stats" id="stats">
+    <div class="stat"><span class="ico">⭐</span><div><strong id="stars">0</strong><small>STARS EARNED</small></div></div>
+    <div class="stat"><span class="ico">🏆</span><div><strong id="best">0</strong><small>BEST STREAK</small></div></div>
+    <div class="stat"><span class="ico">🎯</span><div><strong id="played">0</strong><small>QUESTIONS</small></div></div>
+  </div>
+
+  <main id="home">
+    <div class="section-title">Choose your adventure ✨</div>
+    <div class="games">
+      <button class="game-card" data-game="count"><span class="emoji">🍎</span><b>Count & Pick</b><small>Count the objects</small></button>
+      <button class="game-card" data-game="match"><span class="emoji">🔢</span><b>Number Match</b><small>Find the number</small></button>
+      <button class="game-card" data-game="sequence"><span class="emoji">🚂</span><b>What's Next?</b><small>Complete the train</small></button>
+      <button class="game-card" data-game="compare"><span class="emoji">🐣</span><b>More or Less</b><small>Compare groups</small></button>
+      <button class="game-card" data-game="add"><span class="emoji">🧸</span><b>Little Adding</b><small>Add them together</small></button>
+    </div>
+    <div class="home-footer">Made for curious little minds 💜 &nbsp;·&nbsp; Grown-ups can check progress below</div>
+    <button class="back" style="width:100%;margin-top:4px" id="parentToggle">👨‍👩‍👧 Grown-up corner</button>
+    <section class="parent" id="parent">
+      <h3>Little learner's progress 📚</h3>
+      <p id="parentStats">Questions answered: 0 · Stars: 0 · Best streak: 0</p>
+      <p>Tip: Play together for a few minutes at a time. Celebrate trying, not just getting every answer right.</p>
+      <button class="back" id="reset">Reset progress</button>
+    </section>
+  </main>
+
+  <section class="panel" id="gamePanel">
+    <div class="panel-head"><h2 id="gameTitle">Count & Pick</h2><button class="back" id="backHome">← Home</button></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:900;color:#8c82ad"><span id="roundLabel">QUESTION 1</span><span id="roundScore">⭐ 0</span></div>
+    <div class="progress-wrap"><div class="progress" id="progress"></div></div>
+    <div class="prompt" id="prompt">How many apples can you see?</div>
+    <div id="stage" class="object-stage"></div>
+    <div class="choices" id="choices"></div>
+    <div class="feedback" id="feedback" aria-live="polite"></div>
+    <button class="next" id="next">Next question ➜</button>
+  </section>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const fruits=['🍎','🍌','🍓','🍊','🍐','🍇','⭐','🐠','🦋','🚗','🧸','🌼'];
+const cheer=['Brilliant counting! 🌟','You are a number superstar! ✨','Hooray! You did it! 🎉','Fantastic work, clever one! 🦊','That was amazing! 💜'];
+let soundOn=true,voiceOn=true,game='',round=0,score=0,answer=0,locked=false,streak=0;
+let saved={stars:0,best:0,played:0};
+try{saved={...saved,...JSON.parse(localStorage.getItem('numberAdventureProgress')||'{}')}}catch(e){}
+function save(){localStorage.setItem('numberAdventureProgress',JSON.stringify(saved));updateStats()}
+function updateStats(){$('stars').textContent=saved.stars;$('best').textContent=saved.best;$('played').textContent=saved.played;$('parentStats').textContent=`Questions answered: ${saved.played} · Stars: ${saved.stars} · Best streak: ${saved.best}`}
+function speak(t){if(!voiceOn||!('speechSynthesis'in window))return; speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.rate=.88;u.pitch=1.18;u.lang='en-IN';speechSynthesis.speak(u)}
+function tone(freq=660,duration=.12,type='sine'){if(!soundOn)return;try{let c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.12,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+duration);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+duration);o.onended=()=>c.close()}catch(e){}}
+function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function shuffle(a){return a.sort(()=>Math.random()-.5)}
+function pickOptions(correct,min=1,max=20){let s=new Set([correct]);while(s.size<4)s.add(rand(min,max));return shuffle([...s])}
+function showHome(){$('home').style.display='block';$('hero').style.display='block';$('stats').style.display='flex';$('gamePanel').classList.remove('active');game='';if('speechSynthesis' in window)window.speechSynthesis.cancel()}
+function start(g){game=g;round=0;score=0;streak=0;$('home').style.display='none';$('hero').style.display='none';$('stats').style.display='none';$('gamePanel').classList.add('active');let titles={count:'🍎 Count & Pick',match:'🔢 Number Match',sequence:'🚂 What Comes Next?',compare:'🐣 More or Less',add:'🧸 Little Adding'};$('gameTitle').textContent=titles[g];newQuestion()}
+function addObjects(container,n,emoji){container.innerHTML='';for(let i=0;i<n;i++){let s=document.createElement('span');s.className='object';s.textContent=emoji;s.style.animationDelay=(i*.025)+'s';container.appendChild(s)}}
+function setOptions(opts){$('choices').innerHTML='';opts.forEach(n=>{let b=document.createElement('button');b.className='choice';b.textContent=n;b.onclick=()=>check(n,b);$('choices').appendChild(b)})}
+function newQuestion(){locked=false;round++;$('roundLabel').textContent='QUESTION '+round;$('roundScore').textContent='⭐ '+score;$('progress').style.width=((round-1)%10)*10+'%';$('feedback').textContent='';$('next').classList.remove('show');$('choices').style.display='grid';$('stage').className='object-stage';$('stage').innerHTML='';
+let p='',v='';
+if(game==='count'){answer=rand(1,20);let em=fruits[rand(0,fruits.length-1)];p='Count the objects. How many are there?';addObjects($('stage'),answer,em);v=`Count the ${em} and choose how many. How many are there?`}
+if(game==='match'){answer=rand(1,20);p='Find the group that matches this number!';$('stage').innerHTML=`<div style="font-size:clamp(65px,13vw,105px);font-weight:1000;color:#7358d7;text-shadow:0 5px #d4c8ff">${answer}</div>`;v=`Find the group that matches ${answer}.`}
+if(game==='sequence'){let start=rand(1,15),gap=rand(2,4),missing=rand(1,3);let nums=[start,start+gap,start+2*gap,start+3*gap];answer=nums[missing];p='Which number is missing from the train?';let row=document.createElement('div');row.className='sequence';nums.forEach((n,i)=>{let d=document.createElement('div');d.className='seq-box'+(i===missing?' missing':'');d.textContent=i===missing?'?':n;row.appendChild(d)});$('stage').appendChild(row);v=`Which number is missing? ${nums.map((n,i)=>i===missing?'blank':n).join(', ')}.`}
+if(game==='compare'){let a=rand(1,10),b=rand(1,10);while(a===b)b=rand(1,10);answer=a>b?1:2;p='Which side has MORE objects?';let wrap=document.createElement('div');wrap.className='compare';[[a,'Left'],[b,'Right']].forEach(([n,l])=>{let d=document.createElement('div');d.className='group';d.innerHTML=`<div class="group-label">${l}</div>`;for(let i=0;i<n;i++){let x=document.createElement('span');x.textContent='🐥';d.appendChild(x)}wrap.appendChild(d)});$('stage').appendChild(wrap);v='Look at both groups. Which side has more?'}
+if(game==='add'){let a=rand(1,8),b=rand(1,8);answer=a+b;p='How many toys altogether?';let wrap=document.createElement('div');wrap.style.cssText='display:flex;align-items:center;justify-content:center;gap:16px;font-size:clamp(32px,7vw,55px);flex-wrap:wrap';wrap.innerHTML=`<div>${'🧸'.repeat(a)}</div><b style="color:#8064ed">+</b><div>${'🚗'.repeat(b)}</div><b style="color:#8064ed">= ?</b>`;$('stage').appendChild(wrap);v=`${a} plus ${b} makes how many?`}
+$('prompt').textContent=p;let opts=game==='compare'?[1,2]:pickOptions(answer,game==='add'?2:1,game==='add'?20:20);if(game==='match'){opts=pickOptions(answer);$('choices').innerHTML='';opts.forEach(n=>{let b=document.createElement('button');b.className='choice';let count=Math.min(n,10);b.textContent='';b.setAttribute('aria-label',n+' objects');let mini=document.createElement('span');mini.style.cssText='font-size:22px;line-height:1.3;display:block';mini.textContent='🍓'.repeat(count);let num=document.createElement('small');num.style.cssText='font-size:13px;display:block;color:#7666b5';num.textContent=n+' objects';b.append(mini,num);b.onclick=()=>check(n,b);$('choices').appendChild(b)})}else if(game==='compare'){setOptions(['Left','Right'])}else setOptions(opts);
+speak(v)}
+function check(value,btn){if(locked)return;let chosen=value;if(game==='compare')chosen=value==='Left'?1:2;locked=true;saved.played++;let ok=chosen===answer;if(ok){score++;streak++;saved.stars+=1;saved.best=Math.max(saved.best,streak);btn.classList.add('correct');$('feedback').textContent=cheer[rand(0,cheer.length-1)];tone(740,.12);setTimeout(()=>tone(990,.18),100);speak('Wonderful! That is correct! '+$('feedback').textContent)}else{streak=0;btn.classList.add('wrong');[...$('choices').children].forEach(b=>{let v=game==='compare'? (b.textContent==='Left'?1:2):Number(b.textContent);if(game==='match')v=Number(b.querySelector('small')?.textContent.split(' ')[0]);if(v===answer)b.classList.add('correct')});$('feedback').style.color='#c15b7d';$('feedback').textContent='Good try! The answer is '+(game==='compare'?(answer===1?'Left':'Right'):answer)+'. Let’s keep learning!';tone(260,.22,'triangle');speak($('feedback').textContent)}save();$('roundScore').textContent='⭐ '+score;$('progress').style.width=(round%10)*10+'%';$('next').classList.add('show');$('choices').querySelectorAll('button').forEach(b=>b.disabled=true)}
+$('next').onclick=newQuestion;$('backHome').onclick=showHome;
+document.querySelectorAll('[data-game]').forEach(b=>b.addEventListener('click',()=>start(b.dataset.game)));
+$('soundBtn').onclick=()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'🔊':'🔇'};
+$('voiceBtn').onclick=()=>{voiceOn=!voiceOn;$('voiceBtn').textContent=voiceOn?'🗣️':'🔕';if(!voiceOn&&'speechSynthesis'in window)speechSynthesis.cancel()};
+$('parentToggle').onclick=()=>$('parent').classList.toggle('show');
+$('reset').onclick=()=>{if(confirm('Reset all stars and progress on this device?')){saved={stars:0,best:0,played:0};save()}};
+updateStats();
+})();
+</script>
+</body>
+</html>

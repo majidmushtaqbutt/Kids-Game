@@ -1,0 +1,21 @@
+:root {
+  --ink: #243052;
+  --muted: #766d98;
+  --purple: #7657e8;
+  --purple-deep: #5a3fc4;
+  --pink: #ff70a6;
+  --blue: #46b6ee;
+  --yellow: #ffd166;
+  --orange: #ff9d5c;
+  --mint: #5cd4a6;
+  --mint-deep: #24946e;
+  --danger: #d14c74;
+  --paper: #fffdf8;
+  --surface: rgba(255, 255, 255, 0.9);
+  --shadow-soft: 0 14px 32px rgba(84, 65, 165, 0.16);
+  --shadow-card: 0 6px 0 #c2b6e6, 0 12px 24px rgba(84, 65, 165, 0.14);
+  --radius-xl: 28px;
+  --radius-lg: 22px;
+  --radius-md: 16px;
+  --font-main: "Trebuchet MS", "Nunito", system-ui, -apple-system, sans-serif;
+}
