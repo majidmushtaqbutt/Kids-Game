@@ -1,52 +1,52 @@
 # Little Learner Arcade 🚀
 
-A modular, kid-friendly educational game arcade built with **Vite + TypeScript** — designed to grow over time with new puzzles, skill tracking, collectible stickers, and **parent-managed real-world rewards**.
+A modular, kid-friendly educational game arcade built with **Vite + TypeScript** for **LKG learners (ages ~3.5–4.5)** — with **21 puzzles across 5 subjects**, skill tracking, collectible stickers, and **parent-managed real-world rewards**.
 
-Zero trackers, zero ads, zero paid backend required. Runs free on **GitHub Pages** and installs on phones/tablets as a PWA.
+Zero trackers, zero ads, zero paid backend required. Live on **GitHub Pages**: **https://majidmushtaqbutt.github.io/Kids-Game/**
 
-## Included Games
-**Numbers & Math**
+## Subjects & Included Games (21 Total)
+
+**🔤 English**
+- **Missing Alphabet (`A–Z`)** — Drag-and-drop pastel lined tiles (tap-to-place fallback, drag back/swap before check, 3 hearts, win/lose effects)
+
+**🔢 Math**
 - **Count & Pick** — Interactive tap-to-count objects in clean ten-frames
 - **Number Match** — Match numerals to accurate five-frame visual groups
-- **What's Next?** — Number train sequences (bounded to the chosen range)
+- **What's Next?** — Number train sequences bounded to the chosen range
+- **What Comes Before? (`1–20`)** — 4-row drag-and-drop board, check all 4 at once
+- **What Comes After? (`1–20`)** — 4-row drag-and-drop board, check all 4 at once
+- **What Comes Between? (`1–20`)** — 4-row drag-and-drop board, check all 4 at once
 - **More or Less** — Compares both *more* and *fewer* with tap-to-count
 - **Little Adding** — Visual addition with tap-to-count toy groups
 
-**Logic & Patterns**
+**ذ Urdu**
+- **Missing Urdu Haruf (`ا–ذ`)** — True right-to-left (RTL) drag-and-drop board covering **Alif (`ا`) to Zal (`ذ`)**, with phonetic captions and spoken names
+
+**🔗 Match Puzzle (LKG Match the Following — 9 Themes)**
+- Interactive SVG curved-line matching (drag-to-draw line or tap left → tap right):
+  - **Capital ↔ Small** · **Letter ↔ Picture** · **Number ↔ Objects** · **Shape Match** · **Color Match** · **Animal ↔ Food** · **Go Together** · **Shadow Match** · **Opposites**
+
+**🧩 Logic & Patterns**
 - **Pattern Puzzle** — AB, AAB, ABB, and ABC repeating patterns
 - **Odd One Out** — Spot which item doesn't belong in the group
 
 ## Rewards & Grown-up Corner
-- Kids earn **2 stars** on a first-try solve and **1 star** when succeeding after a gentle retry hint.
-- **Collectible Sticker Book:** Kids spend stars to unlock fun stickers while lifetime earned stars never decrease.
-- **Real-Life Family Rewards:** Parents can add custom incentives (e.g., *Extra Bedtime Story*, *Pick Tonight's Snack*, *Park Trip*) inside the math-locked **Grown-up Corner**, approve or refund reward tickets, award bonus stars for good effort, adjust difficulty/range, and export/import JSON backups.
+- Kids earn **stars** for solving puzzles (higher reward for first-try solves, gentle hints on retries).
+- **Collectible Sticker Book:** Spend stars on stickers while lifetime earned stars never decrease.
+- **Real-Life Family Rewards:** Add custom incentives (e.g., *Extra Bedtime Story*, *Pick Tonight's Snack*, *Park Trip*) inside the math-locked **Grown-up Corner**, approve or refund tickets, award bonus stars for effort, configure difficulty/range/voice accent, view per-game accuracy, and export/import JSON backups.
 
 ## Local Development
 ```bash
 npm install
 npm run dev        # Start local dev server
-npm test           # Run unit tests
+npm test           # Run unit tests (76 tests)
 npm run typecheck  # Verify TypeScript types
 npm run build      # Build production site into dist/
 ```
 
-## Deploy Free to GitHub Pages
-1. Create a new repository on GitHub (e.g. `little-learner-arcade`).
-2. Push this project to the `main` branch:
-   ```bash
-   git init
-   git add .
-   git commit -m "Initial Little Learner Arcade setup"
-   git branch -M main
-   git remote add origin https://github.com/<your-username>/<your-repo>.git
-   git push -u origin main
-   ```
-3. In your GitHub repo go to **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
-4. The included workflow (`.github/workflows/deploy.yml`) will automatically typecheck, test, build, and publish your site on every push to `main`!
-
 ## Adding a New Puzzle or Game
-1. Create a new folder under `src/games/<your-game>/index.ts` implementing `GameModule` from `src/core/types.ts`.
-2. Register it in `src/core/registry.ts` — the home screen, scoring, rewards, and skill analytics update automatically.
-3. Unit tests in `src/games/games.test.ts` automatically verify every registered game generator across all difficulty levels!
+1. Create `src/games/<your-game>/index.ts` implementing `GameModule` from `src/core/types.ts` (use `customMode: true` for drag-and-drop / interactive boards).
+2. Register it in `src/core/registry.ts` — the subject dashboard, scoring, rewards, and skill analytics update automatically.
+3. Add generator assertions to `src/games/games.test.ts` (every registered game is automatically tested across all difficulty levels).
 
-> Your original single-file game is safely backed up at `legacy/index-original.html`, and existing browser progress (`numberAdventureProgress`) automatically migrates into the new version.
+> Project memory and guidelines for future updates live in [GEMINI.md](./GEMINI.md). The original single-file game is backed up at `legacy/index-original.html`.
