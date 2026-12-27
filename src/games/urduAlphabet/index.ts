@@ -12,8 +12,8 @@ export interface UrduHarf {
   spoken: string;
 }
 
-/** Standard Urdu Qaida sequence strictly from Alif (ا) up to Jeem (ج) */
-export const URDU_HARUF_UP_TO_JEEM: readonly UrduHarf[] = [
+/** Standard Urdu Qaida sequence strictly from Alif (ا) up to Zal (ذ) */
+export const URDU_HARUF_UP_TO_ZAL: readonly UrduHarf[] = [
   { glyph: 'ا', name: 'Alif', spoken: 'Alif' },
   { glyph: 'ب', name: 'Be', spoken: 'Bay' },
   { glyph: 'پ', name: 'Pe', spoken: 'Pay' },
@@ -21,6 +21,12 @@ export const URDU_HARUF_UP_TO_JEEM: readonly UrduHarf[] = [
   { glyph: 'ٹ', name: 'Ṭe', spoken: 'Ttay' },
   { glyph: 'ث', name: 'Se', spoken: 'Say' },
   { glyph: 'ج', name: 'Jeem', spoken: 'Jeem' },
+  { glyph: 'چ', name: 'Che', spoken: 'Chay' },
+  { glyph: 'ح', name: 'He', spoken: 'Hay' },
+  { glyph: 'خ', name: 'Khe', spoken: 'Khay' },
+  { glyph: 'د', name: 'Dal', spoken: 'Daal' },
+  { glyph: 'ڈ', name: 'Ḍal', spoken: 'Ddaal' },
+  { glyph: 'ذ', name: 'Zal', spoken: 'Zaal' },
 ];
 
 const TILE_COLORS = ['blue', 'green', 'orange', 'purple', 'red', 'yellow'] as const;
@@ -33,9 +39,9 @@ export interface UrduPuzzleData {
 }
 
 export function generateUrduHarufPuzzle(difficulty: DifficultyConfig): UrduPuzzleData {
-  const haruf = [...URDU_HARUF_UP_TO_JEEM];
-  // Strictly stay within ا → ج (7 letters). Keep ا (index 0) visible as the anchor!
-  const missingCount = difficulty.level === 1 ? 3 : difficulty.level === 2 ? 4 : 5;
+  const haruf = [...URDU_HARUF_UP_TO_ZAL];
+  // Strictly stay within ا → ذ (13 letters). Keep ا (index 0) visible as the anchor!
+  const missingCount = difficulty.level === 1 ? 4 : difficulty.level === 2 ? 6 : 8;
   const candidates = haruf.map((_, idx) => idx).filter((idx) => idx > 0);
 
   const missingIndices = shuffle(candidates)
@@ -59,9 +65,9 @@ export const urduHarufGame: GameModule<UrduPuzzleData, string> = {
   id: 'urdu-haruf',
   category: 'words',
   title: 'Missing Urdu Haruf',
-  shortTitle: 'Urdu Haruf (ا–ج)',
-  subtitle: 'Drag haruf from Alif to Jeem',
-  icon: 'ج',
+  shortTitle: 'Urdu Haruf (ا–ذ)',
+  subtitle: 'Drag haruf from Alif to Zal',
+  icon: 'ذ',
   accent: '#42b8a5',
   badge: 'URDU',
   customMode: true,
@@ -75,9 +81,9 @@ export const urduHarufGame: GameModule<UrduPuzzleData, string> = {
     ];
 
     return {
-      promptText: 'Fill in the missing Urdu Haruf (ا → ج)',
-      spokenPrompt: 'Drag the missing Urdu letters from Alif to Jeem into the blank boxes! Remember, Urdu goes from right to left.',
-      hintText: 'Read from right to left: Alif, Bay, Pay, Tay, Ttay, Say, Jeem!',
+      promptText: 'Fill in the missing Urdu Haruf (ا → ذ)',
+      spokenPrompt: 'Drag the missing Urdu letters from Alif to Zal into the blank boxes! Remember, Urdu goes from right to left.',
+      hintText: 'Read from right to left: Alif, Bay, Pay, Tay, Ttay, Say, Jeem, Chay, Hay, Khay, Daal, Ddaal, Zaal!',
       data,
       correctAnswer: firstMissing,
       options,
@@ -108,7 +114,7 @@ export const urduHarufGame: GameModule<UrduPuzzleData, string> = {
 
     const rtlPill = document.createElement('div');
     rtlPill.className = 'stage-tip';
-    rtlPill.textContent = '⬅️ Right to Left (ا سے ج)';
+    rtlPill.textContent = '⬅️ Right to Left (ا سے ذ)';
 
     const progressPill = document.createElement('div');
     progressPill.className = 'stage-tip';
@@ -413,8 +419,8 @@ export const urduHarufGame: GameModule<UrduPuzzleData, string> = {
       ctx.playTone('win');
 
       banner.className = 'alpha-banner is-win';
-      banner.textContent = `🎉 Shabash! You completed Alif to Jeem! (+${starsEarned} ⭐)`;
-      ctx.speak(`Shabash! Wonderful job! You completed Alif to Jeem and earned ${starsEarned} stars!`);
+      banner.textContent = `🎉 Shabash! You completed Alif to Zal! (+${starsEarned} ⭐)`;
+      ctx.speak(`Shabash! Wonderful job! You completed Alif to Zal and earned ${starsEarned} stars!`);
 
       trayBox.style.display = 'none';
       actionRow.style.display = 'none';
