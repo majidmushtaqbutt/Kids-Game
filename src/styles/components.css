@@ -1843,6 +1843,69 @@
   color: #a8700f;
 }
 
+.order-tile.is-filled {
+  background: #f5f9ff;
+  border: 4px solid #82cff8;
+  box-shadow: 0 7px 0 #a8dafa;
+  color: #4f3da3;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.order-tile.is-drop-hover {
+  transform: scale(1.08);
+  background: #fff7d6;
+  border: 4px dashed #ffb703;
+  box-shadow: 0 0 0 6px rgba(255, 209, 102, 0.45);
+}
+
+.order-tile.drop-bounce {
+  animation: tileSnap 0.3s ease;
+}
+
+.order-tile.is-dragging-source {
+  opacity: 0.35;
+  transform: scale(0.92);
+}
+
+.order-tile.is-correct {
+  background: linear-gradient(155deg, #d7ffef, #b4f5dc);
+  border: 4px solid #3cc390;
+  box-shadow: 0 7px 0 #79d9b4;
+  color: #136d4d;
+}
+
+.order-tile.is-wrong {
+  background: #ffe1eb;
+  border: 4px solid #e86289;
+  box-shadow: 0 7px 0 #f4a4bd;
+  color: #a92d57;
+  animation: shake 0.36s ease;
+}
+
+.order-tile.is-revealed {
+  background: linear-gradient(155deg, #fff5c8, #ffe08a);
+  border: 4px solid #f0b133;
+  box-shadow: 0 7px 0 #f5cb73, 0 0 20px rgba(255, 198, 70, 0.55);
+  color: #824e07;
+  animation: tileSnap 0.45s ease;
+}
+
+.order-tile.win-wave {
+  animation: winWave 0.7s ease-in-out both;
+}
+
+.order-row.board-shake {
+  animation: shake 0.42s ease;
+}
+
+.order-drag-tile {
+  width: 68px;
+  height: 66px;
+  font-size: 30px;
+}
+
 .order-arrow {
   font-size: clamp(24px, 4vw, 34px);
   font-weight: 900;

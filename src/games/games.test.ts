@@ -162,6 +162,16 @@ describe('Game module registry & generators', () => {
       expect(between.slots[2]).toBeLessThanOrEqual(20);
       expect(between.answer).toBe(between.slots[0]! + 1);
       expect(between.slots[2]).toBe(between.answer + 1);
+
+      [before, after, between].forEach((q) => {
+        expect(q.choices.length).toBe(4);
+        expect(new Set(q.choices).size).toBe(4);
+        expect(q.choices).toContain(q.answer);
+        q.choices.forEach((n) => {
+          expect(n).toBeGreaterThanOrEqual(1);
+          expect(n).toBeLessThanOrEqual(20);
+        });
+      });
     }
   });
 });
