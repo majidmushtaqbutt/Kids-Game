@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { GAMES } from '../core/registry';
 import type { DifficultyConfig } from '../core/types';
 import { generateAlphabetPuzzle } from './alphabet';
+import { generateUrduHarufPuzzle, URDU_HARUF_UP_TO_JEEM } from './urduAlphabet';
 import { MATCH_THEMES } from './matchPuzzle/data';
 import { generateMatchRound } from './matchPuzzle';
 
@@ -103,6 +104,27 @@ describe('Game module registry & generators', () => {
         expect(new Set(leftIds).size).toBe(leftIds.length);
         expect(new Set(rightIds).size).toBe(rightIds.length);
         expect(rightIds.sort()).toEqual([...leftIds].sort());
+      });
+    });
+  });
+
+  it('urdu haruf puzzle stays strictly from Alif (ا) up to Jeem (ج)', () => {
+    expect(URDU_HARUF_UP_TO_JEEM.map((h) => h.glyph)).toEqual(['ا', 'ب', 'پ', 'ت', 'ٹ', 'ث', 'ج']);
+
+    DIFFICULTIES.forEach((difficulty) => {
+      const puzzle = generateUrduHarufPuzzle(difficulty);
+      expect(puzzle.haruf.length).toBe(7);
+      expect(puzzle.haruf[0].glyph).toBe('ا');
+      expect(puzzle.haruf[6].glyph).toBe('ج');
+      expect(puzzle.missingIndices).not.toContain(0);
+
+      const expectedMissing = difficulty.level === 1 ? 3 : difficulty.level === 2 ? 4 : 5;
+      expect(puzzle.missingIndices.length).toBe(expectedMissing);
+      expect(puzzle.trayItems.length).toBe(expectedMissing);
+
+      const trayGlyphs = puzzle.trayItems.map((t) => t.harf.glyph);
+      puzzle.missingIndices.forEach((idx) => {
+        expect(trayGlyphs).toContain(puzzle.haruf[idx].glyph);
       });
     });
   });

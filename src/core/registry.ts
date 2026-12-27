@@ -7,6 +7,7 @@ import { addGame } from '../games/add';
 import { patternGame } from '../games/pattern';
 import { oddOneOutGame } from '../games/oddOneOut';
 import { alphabetGame } from '../games/alphabet';
+import { urduHarufGame } from '../games/urduAlphabet';
 import { MATCH_PUZZLE_GAMES } from '../games/matchPuzzle';
 
 /**
@@ -24,6 +25,7 @@ export const GAMES: readonly GameModule<any, any>[] = [
   patternGame,
   oddOneOutGame,
   alphabetGame,
+  urduHarufGame,
   ...MATCH_PUZZLE_GAMES,
 ];
 

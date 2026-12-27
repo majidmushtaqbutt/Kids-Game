@@ -1644,6 +1644,66 @@
   }
 }
 
+/* RTL Urdu Haruf board (ا ب پ ت ٹ ث ج) */
+.alpha-board.is-urdu {
+  grid-template-columns: repeat(4, 1fr);
+  max-width: 520px;
+}
+
+.alpha-board.is-urdu .alpha-tile {
+  aspect-ratio: 1 / 1.1;
+  padding-bottom: 14px;
+}
+
+.urdu-char {
+  font-family: "Noto Naskh Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  font-size: clamp(28px, 6vw, 48px);
+  line-height: 1.25;
+  direction: rtl;
+}
+
+.urdu-caption {
+  position: absolute;
+  bottom: 5px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 900;
+  color: #6b6199;
+  letter-spacing: 0.2px;
+  z-index: 1;
+}
+
+.urdu-drag-tile {
+  width: 66px;
+  height: 70px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+}
+
+.urdu-drag-tile .urdu-char {
+  font-size: 32px;
+  line-height: 1.1;
+}
+
+.urdu-drag-name {
+  font-size: 10px;
+  font-weight: 900;
+  color: #704714;
+  line-height: 1;
+}
+
+@media (max-width: 520px) {
+  .alpha-board.is-urdu {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
 .home-footer {
   text-align: center;
   color: #7d739e;
