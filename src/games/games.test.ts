@@ -3,7 +3,7 @@ import { GAMES } from '../core/registry';
 import type { DifficultyConfig } from '../core/types';
 import { generateAlphabetPuzzle } from './alphabet';
 import { generateUrduHarufPuzzle, URDU_HARUF_UP_TO_ZAL } from './urduAlphabet';
-import { generateNumberOrderQuestion } from './numberOrder';
+import { generateNumberOrderBoard, ROWS_PER_BOARD } from './numberOrder';
 import { MATCH_THEMES } from './matchPuzzle/data';
 import { generateMatchRound } from './matchPuzzle';
 
@@ -140,38 +140,38 @@ describe('Game module registry & generators', () => {
     expect(alifWasMissing).toBe(true);
   });
 
-  it('number order puzzles (before, after, between) strictly use numbers 1 to 20', () => {
-    for (let i = 0; i < 60; i++) {
-      const before = generateNumberOrderQuestion('before');
-      expect(before.slots[0]).toBeNull();
-      expect(before.slots[1]).toBeGreaterThanOrEqual(2);
-      expect(before.slots[1]).toBeLessThanOrEqual(20);
-      expect(before.answer).toBe(before.slots[1]! - 1);
-      expect(before.answer).toBeGreaterThanOrEqual(1);
+  it('number order 4-row boards (before, after, between) strictly use unique numbers 1 to 20', () => {
+    (['before', 'after', 'between'] as const).forEach((mode) => {
+      for (let i = 0; i < 40; i++) {
+        const board = generateNumberOrderBoard(mode);
+        expect(board.rows.length).toBe(ROWS_PER_BOARD);
+        expect(board.trayItems.length).toBe(ROWS_PER_BOARD);
 
-      const after = generateNumberOrderQuestion('after');
-      expect(after.slots[1]).toBeNull();
-      expect(after.slots[0]).toBeGreaterThanOrEqual(1);
-      expect(after.slots[0]).toBeLessThanOrEqual(19);
-      expect(after.answer).toBe(after.slots[0]! + 1);
-      expect(after.answer).toBeLessThanOrEqual(20);
+        const answers = board.rows.map((r) => r.answer);
+        expect(new Set(answers).size).toBe(ROWS_PER_BOARD);
+        const trayValues = board.trayItems.map((t) => t.value);
+        expect([...trayValues].sort((a, b) => a - b)).toEqual([...answers].sort((a, b) => a - b));
 
-      const between = generateNumberOrderQuestion('between');
-      expect(between.slots[1]).toBeNull();
-      expect(between.slots[0]).toBeGreaterThanOrEqual(1);
-      expect(between.slots[2]).toBeLessThanOrEqual(20);
-      expect(between.answer).toBe(between.slots[0]! + 1);
-      expect(between.slots[2]).toBe(between.answer + 1);
-
-      [before, after, between].forEach((q) => {
-        expect(q.choices.length).toBe(4);
-        expect(new Set(q.choices).size).toBe(4);
-        expect(q.choices).toContain(q.answer);
-        q.choices.forEach((n) => {
-          expect(n).toBeGreaterThanOrEqual(1);
-          expect(n).toBeLessThanOrEqual(20);
+        board.rows.forEach((row) => {
+          expect(row.answer).toBeGreaterThanOrEqual(1);
+          expect(row.answer).toBeLessThanOrEqual(20);
+          if (mode === 'before') {
+            expect(row.slots[0]).toBeNull();
+            expect(row.slots[1]).toBe(row.answer + 1);
+            expect(row.slots[1]!).toBeLessThanOrEqual(20);
+          } else if (mode === 'after') {
+            expect(row.slots[1]).toBeNull();
+            expect(row.slots[0]).toBe(row.answer - 1);
+            expect(row.slots[0]!).toBeGreaterThanOrEqual(1);
+          } else {
+            expect(row.slots[1]).toBeNull();
+            expect(row.slots[0]).toBe(row.answer - 1);
+            expect(row.slots[2]).toBe(row.answer + 1);
+            expect(row.slots[0]!).toBeGreaterThanOrEqual(1);
+            expect(row.slots[2]!).toBeLessThanOrEqual(20);
+          }
         });
-      });
-    }
+      }
+    });
   });
 });
