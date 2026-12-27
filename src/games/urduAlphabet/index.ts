@@ -63,7 +63,7 @@ export function generateUrduHarufPuzzle(difficulty: DifficultyConfig): UrduPuzzl
 
 export const urduHarufGame: GameModule<UrduPuzzleData, string> = {
   id: 'urdu-haruf',
-  category: 'words',
+  category: 'urdu',
   title: 'Missing Urdu Haruf',
   shortTitle: 'Urdu Haruf (ا–ذ)',
   subtitle: 'Drag haruf from Alif to Zal',

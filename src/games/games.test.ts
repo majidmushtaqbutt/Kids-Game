@@ -3,6 +3,7 @@ import { GAMES } from '../core/registry';
 import type { DifficultyConfig } from '../core/types';
 import { generateAlphabetPuzzle } from './alphabet';
 import { generateUrduHarufPuzzle, URDU_HARUF_UP_TO_ZAL } from './urduAlphabet';
+import { generateNumberOrderQuestion } from './numberOrder';
 import { MATCH_THEMES } from './matchPuzzle/data';
 import { generateMatchRound } from './matchPuzzle';
 
@@ -137,5 +138,30 @@ describe('Game module registry & generators', () => {
       }
     }
     expect(alifWasMissing).toBe(true);
+  });
+
+  it('number order puzzles (before, after, between) strictly use numbers 1 to 20', () => {
+    for (let i = 0; i < 60; i++) {
+      const before = generateNumberOrderQuestion('before');
+      expect(before.slots[0]).toBeNull();
+      expect(before.slots[1]).toBeGreaterThanOrEqual(2);
+      expect(before.slots[1]).toBeLessThanOrEqual(20);
+      expect(before.answer).toBe(before.slots[1]! - 1);
+      expect(before.answer).toBeGreaterThanOrEqual(1);
+
+      const after = generateNumberOrderQuestion('after');
+      expect(after.slots[1]).toBeNull();
+      expect(after.slots[0]).toBeGreaterThanOrEqual(1);
+      expect(after.slots[0]).toBeLessThanOrEqual(19);
+      expect(after.answer).toBe(after.slots[0]! + 1);
+      expect(after.answer).toBeLessThanOrEqual(20);
+
+      const between = generateNumberOrderQuestion('between');
+      expect(between.slots[1]).toBeNull();
+      expect(between.slots[0]).toBeGreaterThanOrEqual(1);
+      expect(between.slots[2]).toBeLessThanOrEqual(20);
+      expect(between.answer).toBe(between.slots[0]! + 1);
+      expect(between.slots[2]).toBe(between.answer + 1);
+    }
   });
 });

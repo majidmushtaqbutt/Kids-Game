@@ -2,6 +2,7 @@ import type { GameCategory, GameModule } from './types';
 import { countGame } from '../games/count';
 import { matchGame } from '../games/match';
 import { sequenceGame } from '../games/sequence';
+import { NUMBER_ORDER_GAMES } from '../games/numberOrder';
 import { compareGame } from '../games/compare';
 import { addGame } from '../games/add';
 import { patternGame } from '../games/pattern';
@@ -20,6 +21,7 @@ export const GAMES: readonly GameModule<any, any>[] = [
   countGame,
   matchGame,
   sequenceGame,
+  ...NUMBER_ORDER_GAMES,
   compareGame,
   addGame,
   patternGame,

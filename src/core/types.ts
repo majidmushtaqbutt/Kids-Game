@@ -1,4 +1,4 @@
-export type GameCategory = 'math' | 'logic' | 'matching' | 'memory' | 'shapes' | 'words';
+export type GameCategory = 'math' | 'english' | 'urdu' | 'matching' | 'logic' | 'memory' | 'shapes';
 
 export type DifficultyLevel = 1 | 2 | 3;
 

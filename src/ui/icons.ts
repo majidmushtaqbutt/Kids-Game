@@ -23,15 +23,16 @@ export const COUNTABLE_ITEMS: readonly NamedItem[] = [
 
 export const CATEGORY_META: Record<
   GameCategory | 'all',
-  { label: string; emoji: string; description: string }
+  { label: string; emoji: string; description: string; color: string }
 > = {
-  all: { label: 'All Worlds', emoji: '✨', description: 'Every puzzle & game' },
-  math: { label: 'Numbers & Math', emoji: '🔢', description: 'Count, match & add' },
-  logic: { label: 'Logic & Patterns', emoji: '🧩', description: 'Think & spot clues' },
-  matching: { label: 'Match Puzzle', emoji: '🔗', description: 'Match the following' },
-  memory: { label: 'Memory', emoji: '🧠', description: 'Coming soon!' },
-  shapes: { label: 'Shapes', emoji: '🔷', description: 'Coming soon!' },
-  words: { label: 'Letters & ABC', emoji: '🔤', description: 'Alphabet puzzles' },
+  all: { label: 'All Subjects', emoji: '✨', description: 'Explore every world', color: '#7657e8' },
+  math: { label: 'Math', emoji: '🔢', description: 'Count, before, after, between & add', color: '#46b6ee' },
+  english: { label: 'English', emoji: '🔤', description: 'Alphabet & missing letters', color: '#ff8f5c' },
+  urdu: { label: 'Urdu', emoji: 'ذ', description: 'Haruf from Alif to Zal (ا–ذ)', color: '#42b8a5' },
+  matching: { label: 'Match Puzzle', emoji: '🔗', description: 'LKG match the following', color: '#ff70a6' },
+  logic: { label: 'Logic & Patterns', emoji: '🧩', description: 'Patterns & odd one out', color: '#9c73f5' },
+  memory: { label: 'Memory', emoji: '🧠', description: 'Coming soon!', color: '#7c8ce0' },
+  shapes: { label: 'Shapes', emoji: '🔷', description: 'Coming soon!', color: '#54c99b' },
 };
 
 export const CHEER_MESSAGES: readonly string[] = [

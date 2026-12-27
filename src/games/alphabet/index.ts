@@ -75,7 +75,7 @@ export function generateAlphabetPuzzle(difficulty: DifficultyConfig): AlphabetQu
 
 export const alphabetGame: GameModule<AlphabetQuestionData, string> = {
   id: 'alphabet',
-  category: 'words',
+  category: 'english',
   title: 'Missing Alphabet',
   shortTitle: 'Missing Letters',
   subtitle: 'Drag letters to fill the boxes',
