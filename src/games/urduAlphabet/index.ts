@@ -121,7 +121,7 @@ export const urduHarufGame: GameModule<UrduPuzzleData, string> = {
 
     statusRow.append(heartsEl, rtlPill, progressPill);
 
-    // RTL Urdu Haruf Board (flows right-to-left: ا → ب → پ → ت → ٹ → ث → ج!)
+    // RTL Urdu Haruf Board (flows right-to-left: ا → ب → ... → ذ!)
     const board = document.createElement('div');
     board.className = 'alpha-board is-urdu is-rtl';
     board.setAttribute('dir', 'rtl');
@@ -155,22 +155,7 @@ export const urduHarufGame: GameModule<UrduPuzzleData, string> = {
       if (isMissing) {
         tile.setAttribute('aria-label', `Blank Urdu box ${idx + 1}`);
         slotEls.set(idx, tile);
-
-        tile.addEventListener('click', () => {
-          if (finished || lockedSlots.has(idx)) return;
-
-          if (selectedTokenId) {
-            placeTokenInSlot(selectedTokenId, idx);
-            return;
-          }
-
-          const existing = placements.get(idx);
-          if (existing) {
-            placements.delete(idx);
-            ctx.playTone('pop');
-            syncUI();
-          }
-        });
+        attachSlotInteraction(tile, idx);
       } else {
         tile.setAttribute('aria-label', `${harf.name} ${harf.glyph}`);
         tile.addEventListener('click', () => {
@@ -188,7 +173,7 @@ export const urduHarufGame: GameModule<UrduPuzzleData, string> = {
 
     const trayTitle = document.createElement('div');
     trayTitle.className = 'alpha-tray-title';
-    trayTitle.textContent = '🧲 Drag the missing haruf into the boxes (or tap to place!)';
+    trayTitle.textContent = '🧲 Drag haruf to boxes — drag back or swap anytime!';
 
     const tray = document.createElement('div');
     tray.className = 'alpha-tray is-rtl';
@@ -461,6 +446,147 @@ export const urduHarufGame: GameModule<UrduPuzzleData, string> = {
         won: false,
         solvedCount: 0,
         starsEarned: 0,
+      });
+    }
+
+    function swapOrMoveSlot(fromSlot: number, toSlot: number): void {
+      if (finished || fromSlot === toSlot || lockedSlots.has(fromSlot) || lockedSlots.has(toSlot)) {
+        return;
+      }
+      const movingToken = placements.get(fromSlot);
+      if (!movingToken) return;
+      const targetToken = placements.get(toSlot);
+
+      placements.set(toSlot, movingToken);
+      if (targetToken) {
+        placements.set(fromSlot, targetToken);
+      } else {
+        placements.delete(fromSlot);
+      }
+
+      const tile = slotEls.get(toSlot);
+      if (tile) {
+        tile.classList.remove('drop-bounce', 'is-wrong');
+        void tile.offsetWidth;
+        tile.classList.add('drop-bounce');
+        const r = tile.getBoundingClientRect();
+        burstMiniSparkle(r.left + r.width / 2, r.top + r.height / 2);
+      }
+
+      ctx.playTone('snap');
+      const movedHarf = tokenById.get(movingToken);
+      if (movedHarf) ctx.speak(movedHarf.spoken);
+      banner.className = 'alpha-banner';
+      banner.textContent = '';
+      syncUI();
+    }
+
+    /** Allows dragging a placed (unlocked) Urdu harf back to the tray OR swapping it with another box! */
+    function attachSlotInteraction(tile: HTMLButtonElement, slotIndex: number): void {
+      tile.addEventListener('pointerdown', (startEvent) => {
+        if (finished || lockedSlots.has(slotIndex)) return;
+        if (startEvent.pointerType === 'mouse' && startEvent.button !== 0) return;
+
+        const existingTokenId = placements.get(slotIndex);
+
+        if (!existingTokenId) {
+          if (selectedTokenId) {
+            startEvent.preventDefault();
+            placeTokenInSlot(selectedTokenId, slotIndex);
+          }
+          return;
+        }
+
+        startEvent.preventDefault();
+        const harf = tokenById.get(existingTokenId);
+        if (!harf) return;
+
+        const startX = startEvent.clientX;
+        const startY = startEvent.clientY;
+        let dragging = false;
+        let ghost: HTMLDivElement | null = null;
+        let hoveredSlot: number | null = null;
+
+        const clearHover = () => {
+          if (hoveredSlot !== null) {
+            slotEls.get(hoveredSlot)?.classList.remove('is-drop-hover');
+            hoveredSlot = null;
+          }
+          trayBox.classList.remove('is-return-hover');
+        };
+
+        const findDropSlot = (cx: number, cy: number): number | null => {
+          for (const [idx, el] of slotEls.entries()) {
+            if (lockedSlots.has(idx) || idx === slotIndex) continue;
+            const r = el.getBoundingClientRect();
+            const pad = 10;
+            if (cx >= r.left - pad && cx <= r.right + pad && cy >= r.top - pad && cy <= r.bottom + pad) {
+              return idx;
+            }
+          }
+          return null;
+        };
+
+        const onMove = (moveEv: PointerEvent) => {
+          const dx = moveEv.clientX - startX;
+          const dy = moveEv.clientY - startY;
+
+          if (!dragging && Math.hypot(dx, dy) > 8) {
+            dragging = true;
+            selectedTokenId = null;
+            tile.classList.add('is-dragging-source');
+            ghost = document.createElement('div');
+            ghost.className = 'alpha-drag-ghost urdu-char';
+            ghost.textContent = harf.glyph;
+            document.body.appendChild(ghost);
+            ctx.playTone('tap');
+          }
+
+          if (dragging && ghost) {
+            ghost.style.left = `${moveEv.clientX}px`;
+            ghost.style.top = `${moveEv.clientY}px`;
+            const target = findDropSlot(moveEv.clientX, moveEv.clientY);
+            if (target !== hoveredSlot) {
+              clearHover();
+              hoveredSlot = target;
+              if (target !== null) slotEls.get(target)?.classList.add('is-drop-hover');
+            }
+            trayBox.classList.toggle('is-return-hover', target === null);
+          }
+        };
+
+        const onEnd = (endEv: PointerEvent) => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onEnd);
+          window.removeEventListener('pointercancel', onEnd);
+
+          tile.classList.remove('is-dragging-source');
+          ghost?.remove();
+
+          if (dragging) {
+            const target = findDropSlot(endEv.clientX, endEv.clientY);
+            clearHover();
+            if (target !== null) {
+              swapOrMoveSlot(slotIndex, target);
+            } else {
+              placements.delete(slotIndex);
+              ctx.playTone('pop');
+              syncUI();
+            }
+          } else {
+            if (selectedTokenId) {
+              placeTokenInSlot(selectedTokenId, slotIndex);
+            } else {
+              placements.delete(slotIndex);
+              ctx.playTone('pop');
+              syncUI();
+            }
+          }
+        };
+
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onEnd);
+        window.addEventListener('pointercancel', onEnd);
       });
     }
 

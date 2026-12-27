@@ -1170,6 +1170,27 @@
 .alpha-tile.is-blank.is-filled {
   border-style: solid;
   background: #f5f9ff;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.alpha-tile.is-blank.is-filled.is-locked {
+  cursor: default;
+  touch-action: auto;
+}
+
+.alpha-tile.is-dragging-source {
+  opacity: 0.35;
+  transform: scale(0.92);
+}
+
+.alpha-tray-wrap.is-return-hover {
+  border-color: #f4a460;
+  border-style: dashed;
+  background: #fff9e6;
+  box-shadow: 0 5px 0 #e6b865, 0 0 0 5px rgba(255, 209, 102, 0.42);
+  transform: scale(1.01);
 }
 
 .alpha-tile.is-blank.is-filled .alpha-char {

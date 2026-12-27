@@ -163,24 +163,7 @@ export const alphabetGame: GameModule<AlphabetQuestionData, string> = {
       if (isMissing) {
         tile.setAttribute('aria-label', `Blank letter box ${idx + 1}`);
         slotEls.set(idx, tile);
-
-        tile.addEventListener('click', () => {
-          if (finished || lockedSlots.has(idx)) return;
-
-          // Tap-to-place when a tray letter is selected
-          if (selectedTokenId) {
-            placeTokenInSlot(selectedTokenId, idx);
-            return;
-          }
-
-          // Otherwise tap a filled unlocked tile to send its letter back to the tray
-          const existing = placements.get(idx);
-          if (existing) {
-            placements.delete(idx);
-            ctx.playTone('pop');
-            syncUI();
-          }
-        });
+        attachSlotInteraction(tile, idx);
       } else {
         tile.disabled = true;
         tile.setAttribute('aria-label', `Letter ${letter}`);
@@ -195,7 +178,7 @@ export const alphabetGame: GameModule<AlphabetQuestionData, string> = {
 
     const trayTitle = document.createElement('div');
     trayTitle.className = 'alpha-tray-title';
-    trayTitle.textContent = '🧲 Drag these letters into the blank boxes (or tap to place!)';
+    trayTitle.textContent = '🧲 Drag letters to boxes — drag back or swap anytime!';
 
     const tray = document.createElement('div');
     tray.className = 'alpha-tray';
@@ -464,6 +447,156 @@ export const alphabetGame: GameModule<AlphabetQuestionData, string> = {
         won: false,
         solvedCount: 0,
         starsEarned: 0,
+      });
+    }
+
+    function swapOrMoveSlot(fromSlot: number, toSlot: number): void {
+      if (finished || fromSlot === toSlot || lockedSlots.has(fromSlot) || lockedSlots.has(toSlot)) {
+        return;
+      }
+      const movingToken = placements.get(fromSlot);
+      if (!movingToken) return;
+      const targetToken = placements.get(toSlot);
+
+      placements.set(toSlot, movingToken);
+      if (targetToken) {
+        placements.set(fromSlot, targetToken);
+      } else {
+        placements.delete(fromSlot);
+      }
+
+      const tile = slotEls.get(toSlot);
+      if (tile) {
+        tile.classList.remove('drop-bounce', 'is-wrong');
+        void tile.offsetWidth;
+        tile.classList.add('drop-bounce');
+        const rect = tile.getBoundingClientRect();
+        burstMiniSparkle(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      }
+
+      ctx.playTone('snap');
+      const movedLetter = tokenById.get(movingToken);
+      if (movedLetter) ctx.speak(movedLetter);
+      banner.className = 'alpha-banner';
+      banner.textContent = '';
+      syncUI();
+    }
+
+    /** Allows dragging a placed (unlocked) letter back to the tray OR swapping it with another box! */
+    function attachSlotInteraction(tile: HTMLButtonElement, slotIndex: number): void {
+      tile.addEventListener('pointerdown', (startEvent) => {
+        if (finished || lockedSlots.has(slotIndex)) return;
+        if (startEvent.pointerType === 'mouse' && startEvent.button !== 0) return;
+
+        const existingTokenId = placements.get(slotIndex);
+
+        // If slot is empty, just handle tap-to-place when a tray letter is selected
+        if (!existingTokenId) {
+          if (selectedTokenId) {
+            startEvent.preventDefault();
+            placeTokenInSlot(selectedTokenId, slotIndex);
+          }
+          return;
+        }
+
+        // Slot has an unlocked placed letter -> allow dragging back to tray or swapping with another box!
+        startEvent.preventDefault();
+        const letter = tokenById.get(existingTokenId) ?? '';
+        const startX = startEvent.clientX;
+        const startY = startEvent.clientY;
+        let dragging = false;
+        let ghost: HTMLDivElement | null = null;
+        let hoveredSlot: number | null = null;
+
+        const clearHover = () => {
+          if (hoveredSlot !== null) {
+            slotEls.get(hoveredSlot)?.classList.remove('is-drop-hover');
+            hoveredSlot = null;
+          }
+          trayBox.classList.remove('is-return-hover');
+        };
+
+        const findDropSlot = (clientX: number, clientY: number): number | null => {
+          for (const [idx, el] of slotEls.entries()) {
+            if (lockedSlots.has(idx) || idx === slotIndex) continue;
+            const r = el.getBoundingClientRect();
+            const pad = 10;
+            if (
+              clientX >= r.left - pad &&
+              clientX <= r.right + pad &&
+              clientY >= r.top - pad &&
+              clientY <= r.bottom + pad
+            ) {
+              return idx;
+            }
+          }
+          return null;
+        };
+
+        const onMove = (moveEvent: PointerEvent) => {
+          const dx = moveEvent.clientX - startX;
+          const dy = moveEvent.clientY - startY;
+
+          if (!dragging && Math.hypot(dx, dy) > 8) {
+            dragging = true;
+            selectedTokenId = null;
+            tile.classList.add('is-dragging-source');
+            ghost = document.createElement('div');
+            ghost.className = 'alpha-drag-ghost';
+            ghost.textContent = letter;
+            document.body.appendChild(ghost);
+            ctx.playTone('tap');
+          }
+
+          if (dragging && ghost) {
+            ghost.style.left = `${moveEvent.clientX}px`;
+            ghost.style.top = `${moveEvent.clientY}px`;
+            const target = findDropSlot(moveEvent.clientX, moveEvent.clientY);
+            if (target !== hoveredSlot) {
+              clearHover();
+              hoveredSlot = target;
+              if (target !== null) {
+                slotEls.get(target)?.classList.add('is-drop-hover');
+              }
+            }
+            trayBox.classList.toggle('is-return-hover', target === null);
+          }
+        };
+
+        const onEnd = (endEvent: PointerEvent) => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onEnd);
+          window.removeEventListener('pointercancel', onEnd);
+
+          tile.classList.remove('is-dragging-source');
+          ghost?.remove();
+
+          if (dragging) {
+            const target = findDropSlot(endEvent.clientX, endEvent.clientY);
+            clearHover();
+            if (target !== null) {
+              swapOrMoveSlot(slotIndex, target);
+            } else {
+              // Dropped on tray or outside -> return cleanly back to the tray!
+              placements.delete(slotIndex);
+              ctx.playTone('pop');
+              syncUI();
+            }
+          } else {
+            // Simple tap: if a tray letter is selected, replace; otherwise return to tray!
+            if (selectedTokenId) {
+              placeTokenInSlot(selectedTokenId, slotIndex);
+            } else {
+              placements.delete(slotIndex);
+              ctx.playTone('pop');
+              syncUI();
+            }
+          }
+        };
+
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onEnd);
+        window.addEventListener('pointercancel', onEnd);
       });
     }
 
