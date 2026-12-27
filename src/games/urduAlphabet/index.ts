@@ -40,9 +40,9 @@ export interface UrduPuzzleData {
 
 export function generateUrduHarufPuzzle(difficulty: DifficultyConfig): UrduPuzzleData {
   const haruf = [...URDU_HARUF_UP_TO_ZAL];
-  // Strictly stay within ا → ذ (13 letters). Keep ا (index 0) visible as the anchor!
+  // Strictly stay within ا → ذ (13 letters). Any haruf — including ا — can randomly be missing!
   const missingCount = difficulty.level === 1 ? 4 : difficulty.level === 2 ? 6 : 8;
-  const candidates = haruf.map((_, idx) => idx).filter((idx) => idx > 0);
+  const candidates = haruf.map((_, idx) => idx);
 
   const missingIndices = shuffle(candidates)
     .slice(0, Math.min(missingCount, candidates.length))

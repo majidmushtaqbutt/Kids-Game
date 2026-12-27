@@ -71,7 +71,6 @@ describe('Game module registry & generators', () => {
     const l1 = generateAlphabetPuzzle(DIFFICULTIES[0]);
     expect(l1.letters.length).toBe(10);
     expect(l1.missingIndices.length).toBe(4);
-    expect(l1.missingIndices).not.toContain(0);
     expect(l1.trayLetters.length).toBe(4);
     l1.missingIndices.forEach((idx) => {
       expect(l1.trayLetters.map((t) => t.letter)).toContain(l1.letters[idx]);
@@ -118,7 +117,6 @@ describe('Game module registry & generators', () => {
       expect(puzzle.haruf.length).toBe(13);
       expect(puzzle.haruf[0].glyph).toBe('ا');
       expect(puzzle.haruf[12].glyph).toBe('ذ');
-      expect(puzzle.missingIndices).not.toContain(0);
 
       const expectedMissing = difficulty.level === 1 ? 4 : difficulty.level === 2 ? 6 : 8;
       expect(puzzle.missingIndices.length).toBe(expectedMissing);
@@ -129,5 +127,15 @@ describe('Game module registry & generators', () => {
         expect(trayGlyphs).toContain(puzzle.haruf[idx].glyph);
       });
     });
+
+    // Verify Alif (index 0) is truly randomized and can be missing across runs
+    let alifWasMissing = false;
+    for (let i = 0; i < 60; i++) {
+      if (generateUrduHarufPuzzle(DIFFICULTIES[1]).missingIndices.includes(0)) {
+        alifWasMissing = true;
+        break;
+      }
+    }
+    expect(alifWasMissing).toBe(true);
   });
 });

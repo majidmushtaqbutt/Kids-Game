@@ -47,9 +47,8 @@ export function generateAlphabetPuzzle(difficulty: DifficultyConfig): AlphabetQu
     rangeLabel = 'A to Z Challenge';
   }
 
-  // Always keep the first letter visible as a helpful anchor (like "A" on the worksheet),
-  // and pick distinct blank positions across the rest of the board.
-  const candidateIndices = letters.map((_, idx) => idx).filter((idx) => idx > 0);
+  // Any letter on the board — including the first letter — can randomly be missing!
+  const candidateIndices = letters.map((_, idx) => idx);
   const missingIndices = shuffle(candidateIndices)
     .slice(0, Math.min(missingCount, candidateIndices.length))
     .sort((a, b) => a - b);
